@@ -13,7 +13,11 @@ async function run() {
   });
 
   const options = new chrome.Options();
-  options.addArguments('--headless=new', '--no-sandbox', '--disable-dev-shm-usage');
+  const isHeadless = process.env.SELENIUM_HEADLESS !== 'false';
+  if (isHeadless) {
+    options.addArguments('--headless=new');
+  }
+  options.addArguments('--no-sandbox', '--disable-dev-shm-usage');
 
   const driver = await new Builder().forBrowser('chrome').setChromeOptions(options).build();
 

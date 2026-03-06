@@ -182,6 +182,11 @@ Run:
 npm run test:selenium
 ```
 
+Run with visible browser (local):
+```bash
+SELENIUM_HEADLESS=false npm run test:selenium
+```
+
 Note: Requires Chrome/Chromium and compatible ChromeDriver in your environment.
 
 ## 8) Jenkins CI/CD Pipeline
@@ -266,6 +271,11 @@ npm test
 npm run test:selenium
 ```
 
+6. Run Selenium with visible browser:
+```bash
+SELENIUM_HEADLESS=false npm run test:selenium
+```
+
 ## 12) How To Run Jenkins Pipeline
 
 1. Create a Jenkins pipeline job.
@@ -277,4 +287,3 @@ npm run test:selenium
    - PM2 (for production simulation stage)
 4. Build the pipeline job.
 5. Verify stage-by-stage execution in Jenkins UI.
-
