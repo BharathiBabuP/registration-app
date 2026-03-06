@@ -1,0 +1,7 @@
+node_modules/
+.env
+coverage/
+*.log
+data.sqlite
+tests/helpers/*.sqlite
+.DS_Store

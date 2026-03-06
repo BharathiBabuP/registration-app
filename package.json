@@ -1,0 +1,41 @@
+{
+  "name": "login-app-e2e-sample",
+  "version": "1.0.0",
+  "description": "End-to-end sample project with Node.js, testing, and Jenkins CI/CD",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "test": "npm run test:unit && npm run test:integration && npm run test:api",
+    "test:unit": "jest --runInBand tests/unit",
+    "test:integration": "jest --runInBand tests/integration",
+    "test:api": "jest --runInBand tests/api",
+    "test:selenium": "node tests/selenium/login.test.js",
+    "deploy:staging": "node scripts/deploy-staging.js",
+    "deploy:production": "node scripts/deploy-production.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "jest",
+    "supertest",
+    "selenium",
+    "jenkins"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "selenium-webdriver": "^4.21.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}

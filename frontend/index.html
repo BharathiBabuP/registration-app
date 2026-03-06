@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 760px;
+        margin: 30px auto;
+        padding: 0 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      form, .card {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 16px;
+      }
+      input, button {
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        box-sizing: border-box;
+      }
+      button {
+        cursor: pointer;
+      }
+      .hidden {
+        display: none;
+      }
+      #status {
+        margin: 12px 0;
+        padding: 10px;
+        border-radius: 6px;
+        background: #f4f4f4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Login Application</h1>
+
+    <div id="status">Ready</div>
+
+    <div class="grid">
+      <form id="registerForm">
+        <h2>Register</h2>
+        <input id="regName" name="name" placeholder="Name" required />
+        <input id="regEmail" name="email" type="email" placeholder="Email" required />
+        <input id="regPassword" name="password" type="password" placeholder="Password" required />
+        <button id="registerBtn" type="submit">Register</button>
+      </form>
+
+      <form id="loginForm">
+        <h2>Login</h2>
+        <input id="loginEmail" name="email" type="email" placeholder="Email" required />
+        <input id="loginPassword" name="password" type="password" placeholder="Password" required />
+        <button id="loginBtn" type="submit">Login</button>
+      </form>
+    </div>
+
+    <div id="dashboard" class="card hidden">
+      <h2>Dashboard</h2>
+      <pre id="profileData"></pre>
+      <button id="profileBtn">Load Profile</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+
+    <script>
+      const statusBox = document.getElementById('status');
+      const dashboard = document.getElementById('dashboard');
+      const profileData = document.getElementById('profileData');
+
+      function setStatus(message) {
+        statusBox.textContent = message;
+      }
+
+      function getToken() {
+        return localStorage.getItem('token');
+      }
+
+      function setToken(token) {
+        localStorage.setItem('token', token);
+      }
+
+      function clearToken() {
+        localStorage.removeItem('token');
+      }
+
+      function showDashboard(show) {
+        dashboard.classList.toggle('hidden', !show);
+      }
+
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value,
+        };
+
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(`Register failed: ${data.error}`);
+          return;
+        }
+
+        setStatus(`Registered: ${data.user.email}`);
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value,
+        };
+
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(`Login failed: ${data.error}`);
+          return;
+        }
+
+        setToken(data.token);
+        showDashboard(true);
+        setStatus('Login successful. Dashboard ready.');
+      });
+
+      document.getElementById('profileBtn').addEventListener('click', async () => {
+        const token = getToken();
+        if (!token) {
+          setStatus('No token. Please login.');
+          return;
+        }
+
+        const res = await fetch('/api/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setStatus(`Profile failed: ${data.error}`);
+          return;
+        }
+
+        profileData.textContent = JSON.stringify(data, null, 2);
+        setStatus('Profile loaded.');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        clearToken();
+        showDashboard(false);
+        profileData.textContent = '';
+        setStatus('Logged out.');
+      });
+
+      showDashboard(Boolean(getToken()));
+    </script>
+  </body>
+</html>
